@@ -1,15 +1,10 @@
 <?php
 
+use App\Http\Controllers\HaloController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-
-Route::get("halo", function () {
-    return view("test",[
-       'nama' => 'Addin',
-       'jam' => "Jauh pake helem" ,
-    ]);
-});
+Route::get('/halo', [HaloController::class, 'index'])->name('halo');
