@@ -11,9 +11,16 @@
         <nav>
             <ul><li><strong>DMX Pallet</strong></li></ul>
             <ul>
-                <li><a href="{{ route('halo') }}">Halo</a></li>
+                <li><a href="{{ route('customers.index') }}">Customer</a></li>
             </ul>
         </nav>
+
+        @if (session('success'))
+            <article style="background:#d1f2d9;color:#14532d">{{ session('success') }}</article>
+        @endif
+        @if (session('error'))
+            <article style="background:#f8d7da;color:#7f1d1d">{{ session('error') }}</article>
+        @endif
 
         @yield('content')
     </main>

@@ -1,10 +1,8 @@
 <?php
 
-use App\Http\Controllers\HaloController;
+use App\Http\Controllers\CustomerController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/customers');
 
-Route::get('/halo', [HaloController::class, 'index'])->name('halo');
+Route::resource('customers', CustomerController::class)->except(['show']);
