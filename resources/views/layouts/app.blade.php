@@ -11,6 +11,7 @@
         <nav>
             <ul><li><strong>DMX Pallet</strong></li></ul>
             <ul>
+                <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                 <li><a href="{{ route('customers.index') }}">Customer</a></li>
                 <li><a href="{{ route('transactions.index') }}">Transaksi</a></li>
             </ul>

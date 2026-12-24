@@ -11,7 +11,11 @@ class CustomerController extends Controller
 {
     public function index(): View
     {
-        $customers = Customer::orderBy('name')->get();
+        $customers = Customer::query()
+            ->withSum(['transactions as total_out' => fn ($query) => $query->where('type', 'out')], 'quantity')
+            ->withSum(['transactions as total_in' => fn ($query) => $query->where('type', 'in')], 'quantity')
+            ->orderBy('name')
+            ->get();
 
         return view('customers.index', compact('customers'));
     }
@@ -29,6 +33,18 @@ class CustomerController extends Controller
 
         return redirect()->route('customers.index')
             ->with('success', 'Customer berhasil ditambahkan.');
+    }
+
+    public function show(Customer $customer): View
+    {
+        $transactions = $customer->transactions()
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $balance = $customer->palletBalance();
+
+        return view('customers.show', compact('customer', 'transactions', 'balance'));
     }
 
     public function edit(Customer $customer): View
