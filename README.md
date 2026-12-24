@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pencatatan Palet
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web sederhana untuk mencatat palet yang keluar ke customer dan yang kembali, sehingga selalu terlihat customer mana yang sedang memegang berapa palet.
 
-## About Laravel
+![Dashboard](docs/dashboard.png)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Daftar customer](docs/customers.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Dashboard: jumlah customer, total palet keluar, total kembali, dan yang masih di customer
+- Kelola customer: tambah, lihat, ubah, hapus
+- Catat transaksi palet keluar dan kembali
+- Saldo palet per customer beserta riwayat transaksinya
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.4 dan Laravel 13
+- PostgreSQL
+- Blade dan Pico CSS
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Cara menjalankan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Butuh PHP 8.4, Composer, dan PostgreSQL.
 
-## Agentic Development
+1. Ambil kode dan pasang dependensi:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```sh
+   git clone https://github.com/addinzulfikar/magang-pallet-laravel.git
+   cd magang-pallet-laravel
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-```bash
-composer require laravel/boost --dev
+2. Buat database PostgreSQL kosong bernama `magang_pallet`, lalu sesuaikan `DB_USERNAME` dan `DB_PASSWORD` di `.env`.
 
-php artisan boost:install
+3. Buat tabel beserta data contoh, lalu jalankan:
+
+   ```sh
+   php artisan migrate --seed
+   php artisan serve
+   ```
+
+4. Buka http://127.0.0.1:8000.
+
+Menjalankan test (memakai SQLite di memori, jadi tidak menyentuh database PostgreSQL):
+
+```sh
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Desain database
 
-## Contributing
+```
+customers                    pallet_transactions
+---------                    -------------------
+id  <----------------------  customer_id
+name                         id
+phone                        type              'out' (keluar) / 'in' (kembali)
+address                      quantity
+                             transaction_date
+                             notes
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Satu customer punya banyak transaksi.
 
-## Code of Conduct
+**Saldo dihitung, tidak disimpan.** Saldo adalah total keluar dikurangi total kembali. Kalau saldo disimpan sebagai kolom, satu update yang gagal membuat angkanya salah tanpa bisa ditelusuri. Dengan menyimpan setiap kejadian, saldo selalu bisa dibuktikan dari riwayatnya, seperti mutasi di buku tabungan.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**`transaction_date` berbeda dari `created_at`.** Yang pertama adalah tanggal palet berpindah, yang kedua adalah waktu data diketik.
 
-## Security Vulnerabilities
+## Aturan bisnis
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| | Aturan | Dijaga di |
+|---|---|---|
+| A | Customer harus terdaftar | Validasi dan foreign key |
+| B | Jenis transaksi hanya keluar atau kembali | Validasi dan check constraint |
+| C | Jumlah berupa bilangan bulat, minimal 1 | Validasi |
+| D | Tanggal tidak boleh di masa depan | Validasi |
+| E | Palet kembali tidak boleh melebihi yang sedang dipegang | Controller |
+| F | Transaksi keluar tidak bisa dihapus kalau saldo menjadi minus | Controller |
 
-## License
+Customer yang sudah punya transaksi juga tidak bisa dihapus, supaya riwayat paletnya tidak hilang.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Keterbatasan
+
+- Belum ada login, jadi aplikasi ini belum siap dibuka untuk umum.
+- Dua admin yang mencatat pengembalian untuk customer yang sama pada saat bersamaan bisa sama-sama lolos aturan E. Solusinya adalah mengunci baris customer (`lockForUpdate`) di dalam database transaction.
