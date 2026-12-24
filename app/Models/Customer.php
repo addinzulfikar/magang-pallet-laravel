@@ -21,4 +21,15 @@ class Customer extends Model
     {
         return $this->hasMany(PalletTransaction::class);
     }
+
+    /**
+     * Palet yang sedang dipegang customer: total keluar dikurangi total kembali.
+     */
+    public function palletBalance(): int
+    {
+        $out = (int) $this->transactions()->where('type', 'out')->sum('quantity');
+        $in = (int) $this->transactions()->where('type', 'in')->sum('quantity');
+
+        return $out - $in;
+    }
 }
